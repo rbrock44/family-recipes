@@ -158,7 +158,10 @@ Useful flags: `--dry-run` (parse and print, write nothing), `--effort` (`low`…
 ## 🛠 Technologies
 
 - Framework: `Angular 22`
-- Testing: `Vitest`
+- Language: `TypeScript 6`
+- UI: `Angular Material 22`
+- Testing: `Vitest 5`
+- Runtime: `Node 24`
 - Deployment: `GitHub Pages`
 
 ---
