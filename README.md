@@ -202,10 +202,10 @@ That points git at the `.githooks/pre-commit` script committed in this repo.
     - Trigger: push to `master`, or started by Recipe Processing
     - Steps: installs dependencies, combines recipes into `src/assets/recipes.json`, runs unit tests, builds with `npm run deploy`, adds the `CNAME`, publishes `dist/family-recipes` to GitHub Pages
 - `recipe_processing.yml`
-    - Trigger: hourly, manual, or a `recipe-submitted` dispatch
-    - Steps: pulls pending recipes from the API, commits any new ones, starts `deploy.yml`, then deletes the processed recipes from the API
+    - Trigger: hourly, manual, or a `recipe-submitted` dispatch (sent by home-page-api when a recipe is approved)
+    - Steps: pulls approved recipes from the API, commits any new ones, starts `deploy.yml`, then deletes the processed recipes from the API. Fails the run on any error
     - Required secrets:
-        - `RECIPE_API_TOKEN`: token for the pending recipe endpoint on home-page-api
+        - `RECIPE_API_TOKEN`: the recipe admin key (`API_KEY` on home-page-api)
 
 ### Build
 

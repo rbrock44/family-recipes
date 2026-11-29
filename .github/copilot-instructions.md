@@ -29,9 +29,10 @@ served from GitHub Pages at `family-recipes.ryan-brock.com`. No backend of its o
 - `scripts/combineRecipes.js` merges every file into `src/assets/recipes.json` (gitignored, never commit it) and
   adds `filename`. The app fetches that one file; prerendering reads it from disk via `recipe-index.server.ts`
 - New recipes arrive two ways:
-  - `.github/workflows/recipe_processing.yml` pulls pending submissions (from the
-    [add-recipe](https://github.com/rbrock44/add-recipe) form) from `home-page-api.ryan-brock.com` with
-    `scripts/processRecipes.js`, commits them as the bot, starts `deploy.yml` (bot pushes can't trigger it), then
+  - `.github/workflows/recipe_processing.yml` pulls approved submissions (sent by the
+    [add-recipe](https://github.com/rbrock44/add-recipe) form, approved on home-page) from
+    `home-page-api.ryan-brock.com` with `scripts/processRecipes.js`, which parses each `jsonPayload` and
+    exits non-zero on any error. It commits them as the bot, starts `deploy.yml` (bot pushes can't trigger it), then
     deletes only the ids it processed from the API
   - `npm run recipes:from-images` (`scripts/recipesFromImages.js`) reads recipe photos with Claude vision. Needs
     `ANTHROPIC_API_KEY`. Photos live in the sibling

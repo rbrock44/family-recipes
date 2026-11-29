@@ -49,8 +49,8 @@ async function processRecipes() {
 
 		const startId = await getCurrentRecipeNumber();
 
-		// Fetch pending recipes to convert into local JSON files.
-		const response = await fetch('https://home-page-api.ryan-brock.com/recipe/pending', {
+		// Fetch only the recipes approved from home-page; unreviewed submissions stay in the API.
+		const response = await fetch('https://home-page-api.ryan-brock.com/recipe/pending?status=APPROVED', {
 			method: 'GET',
 			headers: {
 				'X-API-Key': process.env.RECIPE_API_TOKEN ?? '',
@@ -68,7 +68,8 @@ async function processRecipes() {
 
 		// Create new numbered files in assetDirectory, continuing after startId.
 		for (const [index, recipe] of data.entries()) {
-			const recipePayload = recipe.payload;
+			// home-page-api stores each submission as JSON text
+			const recipePayload = JSON.parse(recipe.jsonPayload);
 			splitIngredientUnits(recipePayload);
 			const newRecipeNumber = startId + (index + 1);
 			const filename = `${String(newRecipeNumber).padStart(4, '0')}${jsonExtension}`;
@@ -88,12 +89,14 @@ async function processRecipes() {
 		}
 
 		if (data.length === 0) {
-			console.log('No pending recipes to process.');
+			console.log('No approved recipes to process.');
 		} else {
 			console.log(`Wrote ${data.length} recipe(s), starting at #${startId + 1}.`);
 		}
 	} catch (error) {
 		console.error('Error processing recipe:', error);
+		// Fail the workflow run so a broken payload or API change shows up instead of passing quietly
+		process.exitCode = 1;
 	}
 }
 
