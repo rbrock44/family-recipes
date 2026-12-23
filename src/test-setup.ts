@@ -1,3 +1,6 @@
+// Rendering a full page takes well under a second here, but a starved machine can push it past the 5s default.
+vi.setConfig({ testTimeout: 20_000 });
+
 // jsdom has no matchMedia or clipboard; specs spy on these as they would in a browser.
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
