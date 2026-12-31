@@ -31,8 +31,9 @@ served from GitHub Pages at `family-recipes.ryan-brock.com`. No backend of its o
 - New recipes arrive two ways:
   - `.github/workflows/recipe_processing.yml` pulls approved submissions (sent by the
     [add-recipe](https://github.com/rbrock44/add-recipe) form, approved on home-page) from
-    `home-page-api.ryan-brock.com` with `scripts/processRecipes.js`, which parses each `jsonPayload` and
-    exits non-zero on any error. It commits them as the bot, starts `deploy.yml` (bot pushes can't trigger it), then
+    `home-page-api.ryan-brock.com` with `scripts/processRecipes.js`, which parses each `jsonPayload`,
+    checks the whole batch with `utils/recipe-payload.util.ts` before writing any file (keep it matching add-recipe's
+    `family-recipes-recipe.schema.json`), and exits non-zero on any error, naming the bad recipe's API id. It commits them as the bot, starts `deploy.yml` (bot pushes can't trigger it), then
     deletes only the ids it processed from the API
   - `npm run recipes:from-images` (`scripts/recipesFromImages.js`) reads recipe photos with Claude vision. Needs
     `ANTHROPIC_API_KEY`. Photos live in the sibling

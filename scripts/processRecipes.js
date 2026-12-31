@@ -3,6 +3,9 @@ const path = require('path');
 const prettier = require('prettier');
 const { combineRecipes, outputPath } = require('./combineRecipes');
 const { splitIngredientUnits } = require('./splitIngredientUnits');
+// Same checks the specs cover; Node strips the types when it loads the .ts files.
+const { canonicalUnit } = require('../src/app/utils/ingredient-unit.util.ts');
+const { recipePayloadErrors } = require('../src/app/utils/recipe-payload.util.ts');
 
 function resolveProjectRoot() {
 	const candidateRoots = [
@@ -41,6 +44,29 @@ async function getCurrentRecipeNumber() {
 	return lastNumber;
 }
 
+/** Parses every submission, throwing one error that lists all the bad ones by API id. */
+function parseSubmissions(submissions) {
+	const problems = [];
+	const recipes = submissions.map(({ id, jsonPayload }) => {
+		try {
+			// home-page-api stores each submission as JSON text
+			const recipe = JSON.parse(jsonPayload);
+			const errors = recipePayloadErrors(recipe, (unit) => canonicalUnit(unit) === unit);
+			problems.push(...errors.map((error) => `recipe ${id}: ${error}`));
+			return recipe;
+		} catch (error) {
+			problems.push(`recipe ${id}: ${error.message}`);
+			return null;
+		}
+	});
+
+	if (problems.length > 0) {
+		throw new Error(`Approved recipes failed validation, nothing was written:\n${problems.join('\n')}`);
+	}
+
+	return recipes;
+}
+
 async function processRecipes() {
 	try {
 		if (typeof fetch !== 'function') {
@@ -66,10 +92,11 @@ async function processRecipes() {
 			throw new Error('Expected pending recipes response to be an array');
 		}
 
+		// Checked up front so one bad recipe can't leave a half-written batch.
+		const recipes = parseSubmissions(data);
+
 		// Create new numbered files in assetDirectory, continuing after startId.
-		for (const [index, recipe] of data.entries()) {
-			// home-page-api stores each submission as JSON text
-			const recipePayload = JSON.parse(recipe.jsonPayload);
+		for (const [index, recipePayload] of recipes.entries()) {
 			splitIngredientUnits(recipePayload);
 			const newRecipeNumber = startId + (index + 1);
 			const filename = `${String(newRecipeNumber).padStart(4, '0')}${jsonExtension}`;
